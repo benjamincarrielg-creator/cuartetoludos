@@ -552,6 +552,7 @@ label.chip{position:relative;text-transform:none;letter-spacing:0;font-size:inhe
           <div class="pop" id="ls-lugar" role="listbox" hidden></div>
         </div>
         <div class="field full"><label for="f-msg">Cuéntanos más <small>(opcional)</small></label><textarea id="f-msg" name="mensaje" rows="3" placeholder="Canciones especiales, horarios, ideas o lo que quieras contarnos"></textarea></div>
+        <div class="field full"><div class="h-captcha" data-captcha="true" data-lang="es"></div></div>
         <button class="send" type="submit">Consultar disponibilidad <svg viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M0 10h24M15 1l9 9-9 9"/></svg></button>
         <p class="note" id="fnote" role="status"></p>
       </form>
@@ -592,6 +593,7 @@ label.chip{position:relative;text-transform:none;letter-spacing:0;font-size:inhe
   </div>
 </footer>
 
+<script src="https://web3forms.com/client/script.js" async defer></script>
 <script>
 (function(){
   const pages=[...document.querySelectorAll('.page')];
@@ -912,6 +914,8 @@ label.chip{position:relative;text-transform:none;letter-spacing:0;font-size:inhe
     const n=document.getElementById('fnote');
     const nom=document.getElementById('f-nombre').value.trim(), em=document.getElementById('f-email').value.trim();
     if(!nom||!/^\S+@\S+\.\S+$/.test(em)){n.textContent='Completa tu nombre y un email válido.';return;}
+    const captcha=form.querySelector('[name="h-captcha-response"]');
+    if(!captcha || !captcha.value){n.textContent='Completa la verificación antes de enviar tu consulta.';return;}
     const btn=form.querySelector('.send'); btn.disabled=true; n.textContent='Enviando…';
     try{
       const fd=new FormData(form);
@@ -923,6 +927,7 @@ label.chip{position:relative;text-transform:none;letter-spacing:0;font-size:inhe
       const lugar=lugIt?lugIt.v+' ('+lugIt.r+')':lug;
       const data={
         access_key:W3F_KEY,
+        'h-captcha-response':fd.get('h-captcha-response'),
         subject:'Nuevo mensaje desde la web: '+nom+(tipo?' ('+tipo+')':''),
         from_name:'Sitio web Cuarteto Ludos',
         replyto:em,
@@ -937,7 +942,7 @@ label.chip{position:relative;text-transform:none;letter-spacing:0;font-size:inhe
       const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.success) throw new Error(j.message||r.status);
-      form.reset(); otroField.hidden=true; fIso.value=''; selD=null;
+      form.reset(); if(window.hcaptcha) window.hcaptcha.reset(); otroField.hidden=true; fIso.value=''; selD=null;
       n.textContent='¡Gracias, '+nom.split(' ')[0]+'! Recibimos tu mensaje y te contactaremos pronto.';
     }catch(err){
       n.textContent='No pudimos enviar el mensaje. Escríbenos directamente a cuartetoludos@gmail.com.';
