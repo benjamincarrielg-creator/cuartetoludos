@@ -117,7 +117,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 /* ---------- FOOTER ---------- */
 footer{background:var(--ink);color:#e9e5e1}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding-block:40px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;padding-block:40px calc(88px + env(safe-area-inset-bottom,0px))}
 footer .logo{width:130px;height:auto}
 footer .social{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 footer .social a{display:inline-flex;min-height:44px;gap:12px;align-items:center;text-decoration:none;font-size:clamp(16px,1.5vw,21px);font-weight:500;color:var(--light)}
